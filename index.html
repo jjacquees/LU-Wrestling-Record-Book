@@ -73,32 +73,17 @@ document.getElementById('rawGrid').addEventListener('click',e=>{let btn=e.target
 document.getElementById('rawSave').onclick=()=>{let pending=rawRows.filter(r=>(!r.committed||r.dirty)&&r.values.some(v=>text(v)));for(let r of pending){let v=r.values,date=rawDate(v[1]);if(!date||(!text(v[3])&&!text(v[4]))||!['W','L'].includes(text(v[6]).toUpperCase())){document.getElementById('rawStatus').textContent='Row '+(rawRows.indexOf(r)+1)+': enter a valid date, player name, and W or L outcome. Nothing was saved.';return}}let next=output.map(r=>r.slice()),updates=[];for(let r of pending){let mapped=mapRaw(r.values),old=r.owned&&r.organized?next.findIndex(x=>JSON.stringify(x)===JSON.stringify(r.organized)):-1;if(old>=0)next.splice(old,1);let duplicate=next.find(x=>keyFor(x)===keyFor(mapped));if(duplicate)updates.push([r,duplicate,false]);else{next.push(mapped);updates.push([r,mapped,true])}}output=next.sort((a,b)=>String(a[0]).localeCompare(String(b[0]))||String(a[1]).localeCompare(String(b[1]))||String(a[3]).localeCompare(String(b[3])));updates.forEach(([r,row,owned])=>{r.organized=row.slice();r.owned=owned;r.committed=true;r.dirty=false;r.values=r.values.map(text)});let saved=save();updateUI();renderRawGrid();document.getElementById('rawStatus').textContent=saved?'Saved '+updates.length+' raw row(s); '+output.length+' organized matches available across all tabs.':'Browser storage failed; download an Excel backup before leaving this page.'};
 if(!rawRows.length)rawRows.push({id:rawId(),values:Array(21).fill(''),committed:false,organized:null,owned:false,dirty:false});renderRawGrid();updateUI();
 <!-- Supabase connection -->
+<!-- Supabase connection -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const db = supabase.createClient(
+const wrestlingSupabase = window.supabase.createClient(
   "https://xnuqoeyofgmddkpncrxg.supabase.co",
   "sb_publishable_vzfEranmfAGZvGeqNJ_pqQ_mBzcJi5N"
 );
 
-async function loadSharedRecords() {
-  const { data, error } = await db
-    .from("wrestling_records")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(1000);
-
-  if (error) {
-    console.error("Error loading records:", error);
-    return;
-  }
-
-  console.log("Shared wrestling records:", data);
-}
-  
-loadSharedRecords();
 async function loadOrganizerFromSupabase() {
-  const { data, error } = await db
+  const { data, error } = await wrestlingSupabase
     .from("organizer_data")
     .select("*")
     .eq("id", "lehigh-wrestling")
@@ -116,5 +101,8 @@ async function loadOrganizerFromSupabase() {
 
   console.log("Shared organizer data loaded:", data);
 }
-</script>
+
+window.loadOrganizerFromSupabase = loadOrganizerFromSupabase;
+
+loadOrganizerFromSupabase();
 </script></body></html>
