@@ -97,5 +97,24 @@ async function loadSharedRecords() {
 }
   
 loadSharedRecords();
+async function loadOrganizerFromSupabase() {
+  const { data, error } = await db
+    .from("organizer_data")
+    .select("*")
+    .eq("id", "lehigh-wrestling")
+    .maybeSingle();
+
+  if (error) {
+    console.error("Supabase load error:", error);
+    return;
+  }
+
+  if (!data) {
+    console.log("No shared organizer data yet.");
+    return;
+  }
+
+  console.log("Shared organizer data loaded:", data);
+}
 </script>
 </script></body></html>
