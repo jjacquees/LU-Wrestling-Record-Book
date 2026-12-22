@@ -82,7 +82,7 @@ window.wrestlingSupabase = window.supabase.createClient(
   "https://xnuqoeyofgmddkpncrxg.supabase.co",
   "sb_publishable_vzfEranmfAGZvGeqNJ_pqQ_mBzcJi5N"
 );
-
+  
 async function loadOrganizerFromSupabase() {
   const { data, error } = await window.wrestlingSupabase
     .from("organizer_data")
