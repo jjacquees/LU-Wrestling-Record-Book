@@ -78,14 +78,34 @@ if(!rawRows.length)rawRows.push({id:rawId(),values:Array(21).fill(''),committed:
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 
 <!-- Supabase connection -->
-<script>
-  window.wrestlingSupabase = window.supabase.createClient(
-    "https://xnuqoeyofgmddkpncrxg.supabase.co",
-    "sb_publishable_vzfEranmfAGZvGeqNJ_pqQ_mBzcJi5N"
-  );
+window.wrestlingSupabase = window.supabase.createClient(
+  "https://xnuqoeyofgmddkpncrxg.supabase.co",
+  "sb_publishable_vzfEranmfAGZvGeqNJ_pqQ_mBzcJi5N"
+);
 
-  // Your existing loadOrganizerFromSupabase function
+async function loadOrganizerFromSupabase() {
+  const { data, error } = await window.wrestlingSupabase
+    .from("organizer_data")
+    .select("*")
+    .eq("id", "lehigh-wrestling")
+    .maybeSingle();
+
+  if (error) {
+    console.error("Supabase load error:", error);
+    return;
+  }
+
+  if (!data) {
+    console.log("No shared organizer data yet.");
+    return;
+  }
+
+  console.log("Shared organizer data loaded:", data);
+}
+
+window.loadOrganizerFromSupabase = loadOrganizerFromSupabase;
+
+loadOrganizerFromSupabase();
 </script>
-
 </body>
 </html>
